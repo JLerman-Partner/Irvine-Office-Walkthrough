@@ -38,7 +38,7 @@ body {
 }
 
 #status {
-	background-color: #242424;
+	background-color: #ffffff;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
@@ -92,7 +92,28 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-
+<style>
+/* loading screen: Partner logo on white with a blue progress bar */
+body, #status { background-color: #ffffff; }
+#status-splash.fullsize--true { width: min(760px, 80%); height: auto; }
+#status-progress { bottom: 18%; width: min(420px, 60%); height: 8px; appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: #e3e6ef; accent-color: #1a339e; }
+#status-progress::-webkit-progress-bar { background: #e3e6ef; }
+#status-progress::-webkit-progress-value { background: #1a339e; }
+#status-progress::-moz-progress-bar { background: #1a339e; }
+</style>
+<script>
+// keep the logo up at least LOGO_MS from when it appears; loading continues underneath
+const LOGO_MS = 5000;
+document.addEventListener('DOMContentLoaded', () => {
+	const overlay = document.getElementById('status'), logo = document.getElementById('status-splash');
+	let shown = performance.now(), up = true;
+	if (!logo.complete) logo.addEventListener('load', () => { shown = performance.now(); }, { once: true });
+	// (the 800 ms covers the blueprint view warming up, when a slow load already used the 5 s)
+	// ignore keys until the office is visible, so nobody walks off or opens an email behind the logo
+	for (const ev of ['keydown', 'keyup']) window.addEventListener(ev, (e) => { if (up) e.stopImmediatePropagation(); }, true);
+	overlay.remove = () => setTimeout(() => { up = false; Element.prototype.remove.call(overlay); }, Math.max(800, LOGO_MS - (performance.now() - shown)));
+});
+</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -111,7 +132,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":676292,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":734220,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
